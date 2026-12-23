@@ -2,25 +2,67 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import SplatHero from '../components/SplatHero.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a,b)=>b.data.pubDate.valueOf()-a.data.pubDate.valueOf()).slice(0,3);
+const series = [
+  { tag: 'A', title: 'Gaussian Splatting 3D/4D', text: 'Volumetric video you can walk around: reconstruction, the .sogd streaming format, a three.js + Spark player, Quest mixed reality.' },
+  { tag: 'B', title: 'Research with a protocol', text: 'Frozen protocols, sealed test sets, and negative results published on purpose: Zip-NeRF weight editing, V-JEPA losses, codec benchmarks.' },
+  { tag: 'C', title: 'Coding-agent harnesses', text: 'Tools, context, limits, evaluation and recovery: what a harness really needs, and how to verify agent work with evidence.' },
+];
 ---
-
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>Notes on 4DGS, 3DGS and agent harnesses</h1>
-			<p>
-				Engineering log by Miguel Pérez Fraguas: volumetric video with Gaussian Splatting,
-				streaming it to browsers and VR, and harnesses for coding agents. Measured results,
-				including the ones that did not work.
-			</p>
-			<p><a href="/blog">Read the posts</a> · <a href="/about">About</a></p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
+<body>
+<Header />
+<main>
+  <section class="hero">
+    <div class="copy">
+      <p class="eyebrow">Engineering notes · Madrid</p>
+      <h1>Video you can <em>walk around.</em><br/>Agents you can <em>trust.</em></h1>
+      <p class="lede">I build pipelines that turn multi-camera video into streamable 4D Gaussian Splatting scenes, and harnesses for coding agents. Here: what I measured, what worked, and what didn't.</p>
+      <p class="cta"><a class="btn" href="/blog">Read the posts</a><a class="btn ghost" href="/about">About me</a></p>
+    </div>
+    <SplatHero />
+  </section>
+
+  <section class="series">
+    <p class="eyebrow">What I write about</p>
+    <div class="grid">
+      {series.map(s => (<article><span class="tag mono">{s.tag}</span><h3>{s.title}</h3><p>{s.text}</p></article>))}
+    </div>
+  </section>
+
+  <section class="latest">
+    <p class="eyebrow">Latest</p>
+    {posts.length ? posts.map(p => (
+      <a class="row" href={`/blog/${p.id}/`}><span class="mono d">{p.data.pubDate.toISOString().slice(0,10)}</span><span class="t">{p.data.title}</span><span class="arr">→</span></a>
+    )) : <p class="soon mono">First posts landing soon — one at a time, so I can take feedback.</p>}
+  </section>
+</main>
+<Footer />
+<style>
+.hero{display:grid;grid-template-columns:1fr;gap:2.2rem;padding:1.5rem 0 3rem}
+.hero h1{margin:.4rem 0 1rem}
+.hero em{font-style:italic;color:var(--accent)}
+.lede{color:var(--muted);max-width:56ch;font-size:1.12rem}
+.cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
+.btn{display:inline-block;padding:.65rem 1.2rem;border-radius:999px;background:var(--accent);color:#120a02;text-decoration:none;font-weight:600;font-size:.95rem}
+.btn:hover{color:#000;background:var(--accent2)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+@media(min-width:960px){.hero{grid-template-columns:1fr 1.05fr;align-items:center}}
+.series{padding:2rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin-top:.8rem}
+.grid article{border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;background:linear-gradient(180deg,var(--bg2),transparent);transition:border-color .2s,transform .2s}
+.grid article:hover{border-color:var(--accent);transform:translateY(-3px)}
+.grid h3{margin:.5rem 0 .4rem;font-size:1.25rem}.grid p{color:var(--muted);font-size:.95rem;margin:0}
+.tag{color:var(--accent);font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:.1rem .45rem}
+.latest{padding:1.5rem 0}
+.row{display:grid;grid-template-columns:110px 1fr auto;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.row:hover .t{color:var(--accent)}.d{color:var(--muted);font-size:.85rem}.t{font-family:var(--serif);font-size:1.2rem}
+.soon{color:var(--muted);font-size:.9rem}
+</style>
+</body></html>

@@ -1,0 +1,65 @@
+---
+---
+<div class="stage" id="stage">
+  <canvas id="splat" aria-label="Animated cloud of Gaussians morphing over time"></canvas>
+  <div class="hud mono"><span id="hud-t">t = 0.00</span><span>drag to orbit · every frame is a new scene</span></div>
+</div>
+<style>
+.stage{position:relative;height:min(520px,62vh);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:radial-gradient(60% 70% at 50% 45%,#161a21,#0b0d10);cursor:grab;touch-action:none}
+.stage:active{cursor:grabbing}
+canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);letter-spacing:.04em;pointer-events:none}
+</style>
+<script>
+const cv = document.getElementById('splat') as HTMLCanvasElement;
+const hud = document.getElementById('hud-t')!;
+const ctx = cv.getContext('2d')!;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,dpr=Math.min(devicePixelRatio||1,2);
+function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;}
+new ResizeObserver(resize).observe(cv); resize();
+
+// soft gaussian sprites (amber -> teal ramp)
+const SP=24, sprites:HTMLCanvasElement[]=[];
+function sprite(r:number,g:number,b:number){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d')!;
+  const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${r},${g},${b},1)`);gr.addColorStop(.35,`rgba(${r},${g},${b},.35)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  x.fillStyle=gr;x.fillRect(0,0,64,64);return c;}
+for(let i=0;i<SP;i++){const k=i/(SP-1);sprites.push(sprite(Math.round(255*(1-k)+79*k),Math.round(122*(1-k)+209*k),Math.round(26*(1-k)+197*k)));}
+
+const N=4200, U=new Float32Array(N), V=new Float32Array(N), S=new Float32Array(N);
+for(let i=0;i<N;i++){U[i]=Math.random()*Math.PI*2;V[i]=Math.random()*Math.PI*2;S[i]=.6+Math.random()*1.1;}
+
+// three shapes: torus, trefoil tube, sphere-ish wave; blended by time (the "4D" part)
+function shape(k:number,u:number,v:number,t:number,out:number[]){
+  if(k===0){const R=1,r=.38+.08*Math.sin(t*2+u*3);out[0]=(R+r*Math.cos(v))*Math.cos(u);out[1]=r*Math.sin(v)*1.1;out[2]=(R+r*Math.cos(v))*Math.sin(u);}
+  else if(k===1){const r=.22;const cx=Math.sin(u)+2*Math.sin(2*u),cy=Math.cos(u)-2*Math.cos(2*u),cz=-Math.sin(3*u);
+    out[0]=(cx+r*Math.cos(v)*3)*.38;out[1]=(cz*1.1+r*Math.sin(v)*3)*.55;out[2]=(cy+r*Math.cos(v+u)*3)*.38;}
+  else{const R=1.05+.18*Math.sin(u*4+t*3)*Math.cos(v*3);out[0]=R*Math.sin(v/2+0.0)*Math.cos(u);out[1]=R*Math.cos(v/2)*1.0;out[2]=R*Math.sin(v/2)*Math.sin(u);}
+}
+const A=[0,0,0],B=[0,0,0];
+let yaw=.6,pitch=.35,vy=reduce?0:.004,drag=false,lx=0,ly=0,T0=performance.now();
+const st=document.getElementById('stage')!;
+st.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointerup',()=>drag=false);
+st.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.008;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY;});
+const ease=(x:number)=>x*x*(3-2*x);
+function frame(now:number){
+  const t=(now-T0)/1000, cyc=(t/5)%3, k=Math.floor(cyc), f=ease(Math.min(1,Math.max(0,(cyc-k)*1.6-.2))), k2=(k+1)%3;
+  if(!drag)yaw+=vy;
+  hud.textContent='t = '+(t%100).toFixed(2).padStart(5,'0');
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),scale=Math.min(W,H)*.34,fov=4.2;
+  for(let i=0;i<N;i++){
+    shape(k,U[i],V[i],t,A);shape(k2,U[i],V[i],t,B);
+    const x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f,z=A[2]+(B[2]-A[2])*f;
+    const x1=x*cy+z*sy,z1=-x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+    const p=fov/(fov+z2),px=W/2+x1*scale*p,py=H/2+y1*scale*p;
+    const d=Math.max(0,Math.min(1,(z2+1.6)/3.2)),size=S[i]*14*p*(W<500?.7:1);
+    ctx.globalAlpha=.16+.5*(1-d);ctx.drawImage(sprites[Math.floor(d*(SP-1))],px-size/2,py-size/2,size,size);
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
