@@ -1,0 +1,34 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+import SplatCover from './SplatCover.astro';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+---
+
+<a class="card" href={`/blog/${post.id}/`}>
+	<div class="art"><SplatCover seed={post.id} /></div>
+	<div class="text">
+		<p class="meta"><FormattedDate date={post.data.pubDate} />{post.data.draft && <b>Draft, local only</b>}</p>
+		<h3>{post.data.title}</h3>
+		<p class="desc">{post.data.description}</p>
+	</div>
+</a>
+
+<style>
+	.card { display: grid; gap: 1.2rem 2rem; padding: 1.6rem 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+	.art { height: 190px; border-radius: 10px; overflow: hidden; }
+	.art :global(svg) { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+	.meta { display: flex; gap: 1rem; margin: 0 0 0.6rem; font: 0.8rem var(--mono); color: var(--muted); }
+	.meta b { color: var(--accent); font-weight: 400; }
+	.desc { margin: 0; color: var(--muted); }
+	h3 { font-size: 1.75rem; }
+	.card:hover { color: var(--ink); }
+	.card:hover h3 { color: var(--accent-soft); }
+	.card:hover .art :global(svg) { transform: scale(1.06); }
+	@media (min-width: 760px) { .card { grid-template-columns: 5fr 7fr; align-items: center; } }
+	@media (prefers-reduced-motion: reduce) { .art :global(svg) { transition: none; } }
+</style>

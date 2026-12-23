@@ -1,19 +1,23 @@
 ---
-const y = new Date().getFullYear();
+const year = new Date().getFullYear();
 ---
+
 <footer>
-  <div>
-    <span class="mono">© {y} Miguel Pérez Fraguas</span>
-    <span class="links">
-      <a href="https://github.com/MiguelPeFr">GitHub</a>
-      <a href="https://www.linkedin.com/in/miguelpef/">LinkedIn</a>
-      <a href="https://huggingface.co/Miguelpef">Hugging Face</a>
-      <a href="/rss.xml">RSS</a>
-    </span>
-  </div>
+	<div>
+		<span>© {year} Miguel Pérez Fraguas</span>
+		<span class="links">
+			<a href="https://github.com/MiguelPeFr">GitHub</a>
+			<a href="https://www.linkedin.com/in/miguelpef/">LinkedIn</a>
+			<a href="https://huggingface.co/Miguelpef">Hugging Face</a>
+			<a href="/rss.xml">RSS</a>
+		</span>
+	</div>
 </footer>
+
 <style>
-footer{border-top:1px solid var(--line);margin-top:2rem;padding:1.6rem 0;color:var(--muted);font-size:.85rem}
-footer div{width:min(1080px,calc(100% - 2.5rem));margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
-.links{display:flex;gap:1.2rem}.links a{color:var(--muted);text-decoration:none}.links a:hover{color:var(--accent)}
+	footer { border-top: 1px solid var(--line); padding: 1.6rem 0; font: 0.8rem var(--mono); color: var(--muted); }
+	div { width: var(--wrap); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem 2rem; }
+	.links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
+	a { color: var(--muted); text-decoration: none; padding: 0.3rem 0; }
+	a:hover { color: var(--accent); }
 </style>

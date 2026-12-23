@@ -1,24 +1,37 @@
 ---
 import HeaderLink from './HeaderLink.astro';
 ---
+
 <header>
-  <nav>
-    <a class="brand" href="/"><span class="dot"></span>miguelpefr<span class="slash">/</span>notes</a>
-    <div class="links">
-      <HeaderLink href="/blog">Posts</HeaderLink>
-      <HeaderLink href="/about">About</HeaderLink>
-      <a class="ext" href="https://github.com/MiguelPeFr" target="_blank" rel="noopener">GitHub</a>
-      <a class="ext" href="https://www.linkedin.com/in/miguelpef/" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-  </nav>
+	<nav>
+		<a class="brand" href="/">
+			<svg viewBox="0 0 32 20" width="32" height="20" aria-hidden="true">
+				<defs>
+					<radialGradient id="brand-splat">
+						<stop offset="0" stop-color="#ffe2c2" />
+						<stop offset="0.4" stop-color="#ff7a1a" />
+						<stop offset="1" stop-color="#ff7a1a" stop-opacity="0" />
+					</radialGradient>
+				</defs>
+				<ellipse cx="16" cy="10" rx="15" ry="6.5" transform="rotate(-24 16 10)" fill="url(#brand-splat)" />
+			</svg>
+			miguelpefr
+		</a>
+		<div class="links">
+			<HeaderLink href="/blog">Posts</HeaderLink>
+			<HeaderLink href="/about">About</HeaderLink>
+			<a class="ext" href="https://github.com/MiguelPeFr">GitHub</a>
+			<a class="ext" href="https://www.linkedin.com/in/miguelpef/">LinkedIn</a>
+		</div>
+	</nav>
 </header>
+
 <style>
-header{position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);background:rgba(11,13,16,.75);border-bottom:1px solid var(--line)}
-nav{width:min(1080px,calc(100% - 2.5rem));margin:0 auto;display:flex;justify-content:space-between;align-items:center;height:58px}
-.brand{font-family:var(--mono);font-size:.95rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.5rem}
-.brand .slash{color:var(--accent);margin:0 .1rem}
-.dot{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#ffd2a1,var(--accent) 60%,transparent 72%);box-shadow:0 0 14px var(--accent)}
-.links{display:flex;gap:1.3rem;align-items:center;font-size:.95rem}
-.ext{color:var(--muted);text-decoration:none}.ext:hover{color:var(--ink)}
-@media(max-width:560px){.ext{display:none}}
+	header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+	nav { width: var(--wrap); height: 58px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; font: 0.84rem var(--mono); }
+	.brand { display: flex; align-items: center; gap: 0.5rem; color: var(--ink); text-decoration: none; font-weight: 600; }
+	.links { display: flex; align-items: center; gap: 1.5rem; }
+	.ext { color: var(--muted); text-decoration: none; }
+	.ext:hover { color: var(--ink); }
+	@media (max-width: 560px) { .ext { display: none; } }
 </style>

@@ -2,67 +2,65 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import PostCard from '../components/PostCard.astro';
 import SplatHero from '../components/SplatHero.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { getCollection } from 'astro:content';
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a,b)=>b.data.pubDate.valueOf()-a.data.pubDate.valueOf()).slice(0,3);
-const series = [
-  { tag: 'A', title: 'Gaussian Splatting 3D/4D', text: 'Volumetric video you can walk around: reconstruction, the .sogd streaming format, a three.js + Spark player, Quest mixed reality.' },
-  { tag: 'B', title: 'Research with a protocol', text: 'Frozen protocols, sealed test sets, and negative results published on purpose: Zip-NeRF weight editing, V-JEPA losses, codec benchmarks.' },
-  { tag: 'C', title: 'Coding-agent harnesses', text: 'Tools, context, limits, evaluation and recovery: what a harness really needs, and how to verify agent work with evidence.' },
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 4);
+const topics = [
+	{ title: 'Gaussian Splatting in 3D and 4D', text: 'Volumetric video you can walk around: reconstruction, the .sogd streaming format, a three.js and Spark player, mixed reality on Quest.' },
+	{ title: 'Research with a protocol', text: 'Frozen protocols, sealed test sets and negative results published on purpose: Zip-NeRF weight editing, V-JEPA losses, codec benchmarks.' },
+	{ title: 'Coding-agent harnesses', text: 'Tools, context, limits, evaluation and recovery: what a harness really needs, and how to check agent work against evidence.' },
 ];
 ---
+
 <!doctype html>
 <html lang="en">
-<head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
-<body>
-<Header />
-<main>
-  <section class="hero">
-    <div class="copy">
-      <p class="eyebrow">Engineering notes · Spain</p>
-      <h1>Video you can <em>walk around.</em><br/>Agents you can <em>trust.</em></h1>
-      <p class="lede">I build pipelines that turn multi-camera video into streamable 4D Gaussian Splatting scenes, and harnesses for coding agents. Here: what I measured, what worked, and what didn't.</p>
-      <p class="cta"><a class="btn" href="/blog">Read the posts</a><a class="btn ghost" href="/about">About me</a></p>
-    </div>
-    <SplatHero />
-  </section>
+	<head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
+	<body>
+		<Header />
+		<main class="home">
+			<SplatHero>
+				<Fragment slot="title">
+					<p class="kicker">Miguel Pérez Fraguas, Spain</p>
+					<h1><span>Video you can <em>walk around.</em></span> <span>Agents you can <em>trust.</em></span></h1>
+				</Fragment>
+				<p class="lede">I build pipelines that turn multi-camera video into streamable 4D Gaussian Splatting scenes, and harnesses for coding agents. Here is what I measured, what worked and what didn't.</p>
+				<p class="go"><a href="/blog">Read the posts</a></p>
+			</SplatHero>
 
-  <section class="series">
-    <p class="eyebrow">What I write about</p>
-    <div class="grid">
-      {series.map(s => (<article><span class="tag mono">{s.tag}</span><h3>{s.title}</h3><p>{s.text}</p></article>))}
-    </div>
-  </section>
+			<section>
+				<h2>Latest</h2>
+				{posts.length ? posts.map((post) => <PostCard post={post} />) : <p class="soon">The first post is in review.</p>}
+			</section>
 
-  <section class="latest">
-    <p class="eyebrow">Latest</p>
-    {posts.length ? posts.map(p => (
-      <a class="row" href={`/blog/${p.id}/`}><span class="mono d">{p.data.pubDate.toISOString().slice(0,10)}</span><span class="t">{p.data.title}</span><span class="arr">→</span></a>
-    )) : <p class="soon mono">First posts landing soon — one at a time, so I can take feedback.</p>}
-  </section>
-</main>
-<Footer />
+			<section>
+				<h2>What I write about</h2>
+				<dl>
+					{topics.map((t) => <div><dt>{t.title}</dt><dd>{t.text}</dd></div>)}
+				</dl>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
 <style>
-.hero{display:grid;grid-template-columns:1fr;gap:2.2rem;padding:1.5rem 0 3rem}
-.hero h1{margin:.4rem 0 1rem}
-.hero em{font-style:italic;color:var(--accent)}
-.lede{color:var(--muted);max-width:56ch;font-size:1.12rem}
-.cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
-.btn{display:inline-block;padding:.65rem 1.2rem;border-radius:999px;background:var(--accent);color:#120a02;text-decoration:none;font-weight:600;font-size:.95rem}
-.btn:hover{color:#000;background:var(--accent2)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
-@media(min-width:960px){.hero{grid-template-columns:1fr 1.05fr;align-items:center}}
-.series{padding:2rem 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin-top:.8rem}
-.grid article{border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;background:linear-gradient(180deg,var(--bg2),transparent);transition:border-color .2s,transform .2s}
-.grid article:hover{border-color:var(--accent);transform:translateY(-3px)}
-.grid h3{margin:.5rem 0 .4rem;font-size:1.25rem}.grid p{color:var(--muted);font-size:.95rem;margin:0}
-.tag{color:var(--accent);font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:.1rem .45rem}
-.latest{padding:1.5rem 0}
-.row{display:grid;grid-template-columns:110px 1fr auto;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.row:hover .t{color:var(--accent)}.d{color:var(--muted);font-size:.85rem}.t{font-family:var(--serif);font-size:1.2rem}
-.soon{color:var(--muted);font-size:.9rem}
+	.home { width: 100%; padding: 0 0 4rem; }
+	.home > section:not([data-player]) { width: var(--wrap); margin: 0 auto; }
+	.kicker { margin: 0 0 1.1rem; font: 0.84rem var(--mono); color: var(--muted); }
+	h1 { text-wrap: wrap; }
+	h1 span { display: block; }
+	em { color: var(--accent); white-space: nowrap; }
+	.lede { font-size: 1.28rem; line-height: 1.55; color: #c9c6be; }
+	.go a { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 999px; background: var(--accent); color: #140a02; font: 600 0.88rem var(--mono); text-decoration: none; }
+	.go a:hover { background: var(--accent-soft); }
+	h2 { margin: 3.6rem 0 1.2rem; }
+	.soon { color: var(--muted); padding: 1.2rem 0; border-top: 1px solid var(--line); margin: 0; }
+	dl { margin: 0; border-bottom: 1px solid var(--line); }
+	dl div { display: grid; gap: 0.3rem 2rem; padding: 1.3rem 0; border-top: 1px solid var(--line); }
+	dt { font-size: 1.4rem; font-weight: 600; line-height: 1.25; }
+	dd { margin: 0; color: var(--muted); }
+	@media (min-width: 760px) { dl div { grid-template-columns: 5fr 7fr; } }
 </style>
-</body></html>

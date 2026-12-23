@@ -1,39 +1,27 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
+import PostCard from '../../components/PostCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a,b)=>b.data.pubDate.valueOf()-a.data.pubDate.valueOf());
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
 ---
+
 <!doctype html>
 <html lang="en">
-<head><BaseHead title={'Posts · '+SITE_TITLE} description={SITE_DESCRIPTION} /></head>
-<body>
-<Header />
-<main>
-  <p class="eyebrow">Posts</p>
-  <h1>Notes from the lab</h1>
-  {posts.length ? (
-    <div class="cards">
-      {posts.map(p => (
-        <a class="card" href={`/blog/${p.id}/`}>
-          <span class="mono d">{p.data.pubDate.toISOString().slice(0,10)}</span>
-          <h3>{p.data.title}</h3>
-          <p>{p.data.description}</p>
-          <span class="more mono">Read →</span>
-        </a>
-      ))}
-    </div>
-  ) : (<p class="mono empty">Nothing published yet. First post is in review.</p>)}
-</main>
-<Footer />
+	<head><BaseHead title={`Posts | ${SITE_TITLE}`} description={SITE_DESCRIPTION} /></head>
+	<body>
+		<Header />
+		<main>
+			<h1>Posts</h1>
+			{posts.length ? posts.map((post) => <PostCard post={post} />) : <p class="soon">The first post is in review.</p>}
+		</main>
+		<Footer />
+	</body>
+</html>
+
 <style>
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.1rem;margin-top:1.5rem}
-.card{display:flex;flex-direction:column;gap:.4rem;border:1px solid var(--line);border-radius:16px;padding:1.4rem;background:linear-gradient(180deg,var(--bg2),transparent);text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
-.card:hover{border-color:var(--accent);transform:translateY(-4px)}
-.card h3{margin:.2rem 0}.card p{color:var(--muted);font-size:.95rem;margin:0;flex:1}
-.d{color:var(--muted);font-size:.8rem}.more{color:var(--accent);font-size:.85rem;margin-top:.6rem}
-.empty{color:var(--muted)}
+	.soon { color: var(--muted); padding: 1.2rem 0; border-top: 1px solid var(--line); }
 </style>
-</body></html>
