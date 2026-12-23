@@ -1,0 +1,26 @@
+---
+import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
+import Layout from '../layouts/BlogPost.astro';
+---
+
+<Layout
+	title="About"
+	description="Engineering notes on Gaussian Splatting and agent harnesses"
+	pubDate={new Date('December 23 2026')}
+	heroImage={AboutHeroImage}
+>
+	<p>
+		I'm Miguel, an AI &amp; innovation engineer based in Madrid. I build pipelines that turn
+		multi-camera video into navigable 3D/4D Gaussian Splatting scenes, stream them to the browser
+		and to VR headsets, and I work on harnesses for coding agents.
+	</p>
+	<p>
+		This blog is an engineering log: what I measured, what worked, and what did not. Negative
+		results are published too.
+	</p>
+	<p>
+		<a href="https://github.com/MiguelPeFr">GitHub</a> ·
+		<a href="https://www.linkedin.com/in/miguelpef/">LinkedIn</a> ·
+		<a href="https://huggingface.co/Miguelpef">Hugging Face</a>
+	</p>
+</Layout>
